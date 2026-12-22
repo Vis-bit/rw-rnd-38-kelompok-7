@@ -12,11 +12,11 @@ React + Tailwind (browser)  <->  Express.js (API)  <->  PostgreSQL
 
 ```
 ┌──────────────────────────┐        HTTP + JSON        ┌──────────────────────────┐        SQL        ┌──────────────┐
-│  FRONTEND                 │   (Authorization: Bearer) │  BACKEND                  │                   │  DATABASE    │
-│  React + Vite + Tailwind  │ ────────────────────────> │  Express.js               │ ────────────────> │  PostgreSQL  │
-│                           │ <──────────────────────── │                           │ <──────────────── │              │
-│  pages, components        │        JSON result        │  routes -> middleware     │       rows        │  users       │
-│  AuthContext (token)      │                           │  -> controllers -> db     │                   │  feedback    │
+│  FRONTEND                │   (Authorization: Bearer) │  BACKEND                 │                   │  DATABASE    │
+│  React + Vite + Tailwind │ ────────────────────────> │  Express.js              │ ────────────────> │  PostgreSQL  │
+│                          │ <──────────────────────── │                          │ <──────────────── │              │
+│  pages, components       │        JSON result        │  routes -> middleware    │       rows        │  users       │
+│  AuthContext (token)     │                           │  -> controllers -> db    │                   │  feedback    │
 └──────────────────────────┘                           └──────────────────────────┘                   └──────────────┘
 ```
 
