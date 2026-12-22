@@ -47,12 +47,14 @@ cd rw-rnd-38-kelompok-<angka>
 ```bash
 cd backend
 npm install
-cp .env.example .env        # Windows: copy .env.example .env
+cp .env.example .env         # Windows: copy .env.example .env
 # edit .env: isi DATABASE_URL dan JWT_SECRET
-psql -U postgres -d app_db -f db/schema.sql
-psql -U postgres -d app_db -f db/seed.sql
+npx prisma migrate dev       # buat tabel di PostgreSQL dari schema.prisma
+npx prisma db seed           # isi akun demo + feedback contoh
 npm run dev
 ```
+
+Prisma bikin tabelnya sendiri dari `prisma/schema.prisma`, jadi tidak ada file `.sql` yang dijalankan manual. Perintah berguna lainnya: `npx prisma studio` (lihat isi database di browser), `npx prisma generate` (buat ulang client setelah ubah schema).
 
 Backend jalan di `http://localhost:3000`. **Biarkan terminal ini tetap terbuka.**
 
@@ -75,7 +77,7 @@ DATABASE_URL=postgresql://postgres:postgres@localhost:5432/app_db
 JWT_SECRET=ganti-dengan-teks-acak-panjang
 ```
 
-Akun demo (dari `seed.sql`):
+Akun demo (dari `prisma/seed.js`):
 
 ```
 admin@bncc.test / admin123   (role ADMIN)
@@ -153,14 +155,14 @@ Hari 3: Anggota 3 sambungkan frontend ke API asli  ->  tes bareng  ->  README + 
 
 Tujuan: orang bisa daftar, login, dan tiap request tahu siapa yang login.
 
-File yang kamu pegang: `server.js`, `config/env.js`, `db/*`, `middleware/auth.js`, `middleware/requireRole.js`, `middleware/errorHandler.js`, `controllers/authController.js`, `routes/auth.js`.
+File yang kamu pegang: `server.js`, `config/env.js`, `prisma/schema.prisma`, `prisma/seed.js`, `lib/prisma.js`, `middleware/auth.js`, `middleware/requireRole.js`, `middleware/errorHandler.js`, `controllers/authController.js`, `routes/auth.js`.
 
 Langkah:
 
-1. `npm init -y`, lalu install: `express pg bcrypt jsonwebtoken dotenv cors`.
-2. Tulis `db/schema.sql`: tabel `users` (id, email unik, password, role) dan `feedback` (lihat ARSITEKTUR.md).
-3. `db/seed.sql`: 1 admin + 1 user (password sudah di-hash) + beberapa feedback contoh.
-4. `db/pool.js`: buat `pg.Pool` dari `DATABASE_URL`.
+1. `npm init -y`, lalu install: `express bcrypt jsonwebtoken dotenv cors` dan Prisma: `npm install @prisma/client` + `npm install -D prisma`. Jalankan `npx prisma init` sekali (bikin kerangka `prisma/` + `.env`).
+2. `prisma/schema.prisma`: set `datasource db { provider = "postgresql"; url = env("DATABASE_URL") }`, lalu tulis model `User` dan `Feedback` plus `enum Role` & `enum Status` (lihat ARSITEKTUR.md). Jalankan `npx prisma migrate dev --name init` untuk bikin tabel.
+3. `prisma/seed.js`: pakai `PrismaClient` untuk buat 1 admin + 1 user (password di-hash bcrypt) + beberapa feedback contoh. Daftarkan di `package.json`: `"prisma": { "seed": "node prisma/seed.js" }`.
+4. `lib/prisma.js`: buat dan ekspor satu instance `new PrismaClient()` (jangan bikin banyak instance).
 5. `authController.js`:
    - `register`: validasi email+password, hash dengan bcrypt, simpan, balas sukses.
    - `login`: cari user, bandingkan password, kalau cocok buat JWT berisi `{ id, role }`.
@@ -179,15 +181,17 @@ Kamu pakai `auth.js` buatan Anggota 1.
 
 Langkah:
 
+Kamu pakai `lib/prisma.js` dan `auth.js` buatan Anggota 1.
+
 1. `validate.js`: cek `rating` 1–5, `name` & `eventName` tidak kosong, `status` hanya `open`/`resolved`.
-2. `feedbackController.js`:
-   - `create`: ambil `req.user.id` sebagai `user_id`, simpan ke DB.
-   - `list`: kalau admin -> `SELECT * FROM feedback`. Kalau user -> `WHERE user_id = $1`.
-   - `getOne`: ambil 1; kalau bukan pemilik & bukan admin -> balas **404**.
-   - `update`: hanya pemilik; wajib bisa ubah `status`, boleh ubah field lain.
-   - `remove`: pemilik atau admin.
+2. `feedbackController.js` (semua query lewat `prisma` dari `lib/prisma.js`):
+   - `create`: `prisma.feedback.create({ data: { ...body, userId: req.user.id } })`.
+   - `list`: kalau admin -> `prisma.feedback.findMany()`. Kalau user -> `findMany({ where: { userId: req.user.id } })`.
+   - `getOne`: `findUnique({ where: { id } })`; kalau bukan pemilik & bukan admin -> balas **404**.
+   - `update`: hanya pemilik; `prisma.feedback.update(...)`; wajib bisa ubah `status`, boleh field lain.
+   - `remove`: pemilik atau admin; `prisma.feedback.delete(...)`.
 3. `routes/feedback.js`: semua route pakai `auth` dulu. DELETE & list jalankan aturan admin/pemilik di controller.
-4. Selalu pakai **query berparameter** (`$1, $2`), jangan sambung string SQL.
+4. Prisma sudah aman dari SQL injection (query berparameter otomatis). Jangan pakai `queryRaw` dengan string yang disambung manual.
 
 Selesai kalau: user A tidak bisa lihat/hapus feedback user B (dapat 404), tapi admin bisa.
 

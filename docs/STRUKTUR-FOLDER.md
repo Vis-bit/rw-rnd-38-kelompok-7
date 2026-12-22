@@ -13,15 +13,16 @@ rw-rnd-38-kelompok-<angka>/
 │   ├── ARSITEKTUR.md
 │   └── PANDUAN-TIM.md
 │
-├── backend/                      # Express.js + PostgreSQL
+├── backend/                      # Express.js + PostgreSQL (Prisma ORM)
 │   ├── package.json
 │   ├── .env.example              # contoh env (TANPA isi rahasia)
 │   ├── .gitignore                # node_modules, .env
 │   ├── server.js                 # entry point: pasang middleware + route
-│   ├── db/
-│   │   ├── pool.js               # koneksi pg Pool dari DATABASE_URL
-│   │   ├── schema.sql            # CREATE TABLE users, feedback
-│   │   └── seed.sql              # akun demo (admin + user) + feedback contoh
+│   ├── prisma/
+│   │   ├── schema.prisma         # model User & Feedback + datasource postgresql
+│   │   └── seed.js               # akun demo (admin + user) + feedback contoh
+│   ├── lib/
+│   │   └── prisma.js             # satu instance PrismaClient dipakai bersama
 │   ├── config/
 │   │   └── env.js                # baca & validasi environment variable
 │   ├── middleware/
@@ -65,28 +66,34 @@ rw-rnd-38-kelompok-<angka>/
 
 ## Kenapa dibagi begini
 
-| Folder | Tugas |
-|--------|-------|
-| `backend/routes` | Tentukan URL, sambung ke controller |
-| `backend/controllers` | Logika: baca body, panggil db, kirim respon |
-| `backend/middleware` | Cek token & role sebelum controller jalan |
-| `backend/db` | Koneksi dan tabel PostgreSQL |
-| `frontend/src/pages` | 1 layar penuh = 1 file |
-| `frontend/src/components` | Potongan UI dipakai ulang |
-| `frontend/src/context` | Simpan siapa yang login, dipakai semua halaman |
-| `frontend/src/api` | Satu pintu untuk semua panggilan ke backend |
+| Folder                    | Tugas                                          |
+| ------------------------- | ---------------------------------------------- |
+| `backend/routes`          | Tentukan URL, sambung ke controller            |
+| `backend/controllers`     | Logika: baca body, panggil db, kirim respon    |
+| `backend/middleware`      | Cek token & role sebelum controller jalan      |
+| `backend/prisma`          | Skema database (model) + seed data             |
+| `backend/lib`             | Instance PrismaClient untuk query ke database  |
+| `frontend/src/pages`      | 1 layar penuh = 1 file                         |
+| `frontend/src/components` | Potongan UI dipakai ulang                      |
+| `frontend/src/context`    | Simpan siapa yang login, dipakai semua halaman |
+| `frontend/src/api`        | Satu pintu untuk semua panggilan ke backend    |
 
-## Tabel database (ringkas)
+## Model database (ringkas)
+
+Didefinisikan di `prisma/schema.prisma`. Prisma yang bikin tabelnya lewat `prisma migrate`.
 
 ```
-users                         feedback
------                         --------
-id        (PK)                id         (PK)
-email     (unik)              name
-password  (hash)              event_name
-role      (USER/ADMIN)        rating     (1-5)
-created_at                    comment    (opsional)
-                              status     (open/resolved, default open)
-                              user_id    (FK -> users.id, pemilik)
-                              created_at
+model User                      model Feedback
+--------                        --------------
+id        Int  @id             id         Int  @id
+email     String @unique       name       String
+password  String               eventName  String
+role      Role  (USER/ADMIN)   rating     Int        // 1-5
+createdAt DateTime             comment    String?    // opsional
+feedbacks Feedback[]           status     Status     // open (default) / resolved
+                               userId     Int        // relasi ke User
+                               user       User @relation(...)
+                               createdAt  DateTime
 ```
+
+`enum Role { USER ADMIN }` dan `enum Status { open resolved }`.
