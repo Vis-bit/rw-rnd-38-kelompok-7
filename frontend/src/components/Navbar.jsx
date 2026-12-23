@@ -27,9 +27,7 @@ export default function Navbar() {
             to={user?.role === "ADMIN" ? "/admin" : "/"}
             className="flex items-center gap-2.5"
           >
-            <div className="w-8 h-8 rounded-lg bg-blue-600 text-white font-bold flex items-center justify-center text-sm shadow-sm">
-              B
-            </div>
+            <span className="bncc-logo w-16 h-8" role="img" aria-label="BNCC" />
             <div>
               <span className="font-semibold text-slate-900 text-sm sm:text-base block leading-tight">
                 BNCC Feedback

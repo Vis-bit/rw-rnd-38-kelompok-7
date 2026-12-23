@@ -45,10 +45,12 @@ export default function LoginPage() {
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
       <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8 space-y-6">
         <div className="text-center">
-          <div className="w-11 h-11 rounded-xl bg-blue-600 text-white font-bold text-lg flex items-center justify-center mx-auto shadow-sm">
-            B
-          </div>
-          <h1 className="mt-3 text-xl font-bold text-slate-900">
+          <span
+            className="bncc-logo w-14 h-14 mx-auto"
+            role="img"
+            aria-label="BNCC"
+          />
+          <h1 className="text-xl font-bold text-slate-900">
             BNCC Internal Event Feedback
           </h1>
           <p className="mt-1 text-sm text-slate-500">
@@ -149,8 +151,8 @@ export default function LoginPage() {
             {submitting
               ? "Memproses..."
               : mode === "login"
-              ? "Masuk"
-              : "Buat Akun"}
+                ? "Masuk"
+                : "Buat Akun"}
           </button>
         </form>
 
