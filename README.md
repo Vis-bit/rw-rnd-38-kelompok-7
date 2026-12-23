@@ -1,10 +1,10 @@
 ### 1. Pembagian Tugas
 
-| Anggota        | Role                            | Tanggung jawab utama                                          |
-| -------------- | ------------------------------- | ------------------------------------------------------------- |
-| **Kenji**      | Backend penuh                   | Auth, database (Prisma), feedback CRUD, pengaturan akses      |
-| **Stefanie**   | Frontend — halaman user & login | Login, register, form feedback, list/edit/hapus milik sendiri |
-| **Marcellino** | Frontend — halaman admin        | List semua feedback, hapus feedback siapa saja                |
+| Anggota        | Role                             | Tanggung jawab utama                                            |
+| -------------- | -------------------------------- | --------------------------------------------------------------- |
+| **Kenji**      | Backend penuh                    | Auth, database (Prisma), feedback CRUD, pengaturan akses        |
+| **Stefanie**   | Frontend — halaman user          | Form feedback, list/edit/hapus milik sendiri                    |
+| **Marcellino** | Frontend — halaman admin & login | Login, register, list semua feedback, hapus feedback siapa saja |
 
 ### 2. Instruksi run lokal
 
@@ -60,4 +60,7 @@ user@bncc.test  / user123    (USER)
 
 React + Tailwind (browser) <-> Express.js (API) <-> PostgreSQL
 
-### 4. Screenshot 2 halaman
+### 4. Screenshot halaman
+
+![Halaman Login](screenshots/login.png)
+![Halaman Register](screenshots/register.png)

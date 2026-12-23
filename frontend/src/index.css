@@ -1,3 +1,20 @@
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap");
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  body {
+    font-family: theme("fontFamily.sans");
+  }
+}
+
+@layer components {
+  .bncc-logo {
+    background-color: #0ab0da;
+    -webkit-mask: url("/bncc-logo.png") center / contain no-repeat;
+    mask: url("/bncc-logo.png") center / contain no-repeat;
+    display: inline-block;
+  }
+}
