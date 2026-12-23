@@ -82,7 +82,7 @@ export default function Navbar() {
         ) : (
           <div className="flex items-center gap-3">
             <span className="hidden sm:inline text-xs text-slate-500">
-              Mode tamu — feedback disimpan di browser ini
+              Mode tamu
             </span>
             <Link
               to="/login"
