@@ -20,12 +20,12 @@ Satu baris: **React + Tailwind -> Express -> PostgreSQL**.
 
 ### Install alat (sekali saja)
 
-| Alat | Kenapa | Cek versi |
-|------|--------|-----------|
-| Node.js 18+ | Jalanin backend & frontend | `node -v` |
-| PostgreSQL 14+ | Simpan data | `psql --version` |
-| Git | Kerja bareng | `git --version` |
-| VS Code | Editor | — |
+| Alat           | Kenapa                     | Cek versi        |
+| -------------- | -------------------------- | ---------------- |
+| Node.js 18+    | Jalanin backend & frontend | `node -v`        |
+| PostgreSQL 14+ | Simpan data                | `psql --version` |
+| Git            | Kerja bareng               | `git --version`  |
+| VS Code        | Editor                     | —                |
 
 Setelah PostgreSQL terpasang, buat database:
 
@@ -108,12 +108,12 @@ Lalu buka Pull Request di GitHub. Minimal 1 teman review sebelum merge.
 
 Pesan commit (Conventional Commits):
 
-| Awalan | Untuk |
-|--------|------|
-| `feat:` | Fitur baru |
-| `fix:` | Perbaiki bug |
-| `docs:` | Dokumen / README |
-| `style:` | Rapikan tampilan/format |
+| Awalan      | Untuk                         |
+| ----------- | ----------------------------- |
+| `feat:`     | Fitur baru                    |
+| `fix:`      | Perbaiki bug                  |
+| `docs:`     | Dokumen / README              |
+| `style:`    | Rapikan tampilan/format       |
 | `refactor:` | Rapikan kode tanpa ubah fitur |
 
 Kalau terjadi **conflict**:
@@ -131,95 +131,104 @@ Yang **tidak boleh** di-commit: `node_modules/`, `.env`. Keduanya sudah ada di `
 
 ## Bagian 2 — Pembagian tugas 3 anggota
 
-| Anggota | Role | Tanggung jawab utama |
-|---------|------|----------------------|
-| **Anggota 1** | Backend — Auth & Database | Setup Express, PostgreSQL, register/login, JWT, middleware |
-| **Anggota 2** | Backend — Feedback & aturan akses | CRUD feedback, cek pemilik, akses admin |
-| **Anggota 3** | Frontend — React + Tailwind | Semua halaman, form, sambungkan ke API |
+| Anggota                         | Role                            | Tanggung jawab utama                                          |
+| ------------------------------- | ------------------------------- | ------------------------------------------------------------- |
+| **Anggota 1 (Kenji — selesai)** | Backend penuh                   | Auth, database (Prisma), feedback CRUD, pengaturan akses      |
+| **Anggota 2**                   | Frontend — halaman user & login | Login, register, form feedback, list/edit/hapus milik sendiri |
+| **Anggota 3**                   | Frontend — halaman admin        | List semua feedback, hapus feedback siapa saja                |
 
 Milik bersama: `README.md`, screenshot, dan dokumen di `docs/`.
 
-Urutan kerja supaya tidak saling tunggu:
+Backend sudah jadi, jadi Anggota 2 & 3 bisa langsung mulai. Urutan kerja:
 
 ```
-Hari 1: Anggota 1 setup server + DB + auth  ->  Anggota 2 & 3 bisa mulai
-Hari 2: Anggota 2 CRUD feedback   ||  Anggota 3 halaman login + form (pakai data dummy dulu)
-Hari 3: Anggota 3 sambungkan frontend ke API asli  ->  tes bareng  ->  README + screenshot
+Anggota 1: SELESAI (semua API siap dipakai)
+
+Anggota 2  ||  Anggota 3   (jalan paralel)
+  - login + register         - halaman admin
+  - form feedback            - list semua feedback
+  - list/edit/hapus milik     - tombol hapus
+
+Lalu: tes bareng  ->  README + screenshot
 ```
+
+Supaya tidak bentrok, Anggota 2 & 3 pakai bagian bersama ini (buat bersama dulu atau salah satu bikin lalu yang lain pull):
+`main.jsx`, `App.jsx` (routing), `api/client.js`, `context/AuthContext.jsx`, `components/ProtectedRoute.jsx`, `components/Navbar.jsx`, `index.css`, config Tailwind.
 
 ---
 
 ## Bagian 3 — Panduan tiap anggota
 
-### Anggota 1 — Backend: Auth & Database
+### Anggota 1 — Backend penuh (Kenji — sudah selesai)
 
-Tujuan: orang bisa daftar, login, dan tiap request tahu siapa yang login.
+Semua backend sudah jadi: auth, database (Prisma), feedback CRUD, dan pengaturan akses. Bagian ini jadi catatan apa yang sudah ada, supaya Anggota 2 & 3 tahu API yang bisa dipakai.
 
-File yang kamu pegang: `server.js`, `config/env.js`, `prisma/schema.prisma`, `prisma/seed.js`, `lib/prisma.js`, `middleware/auth.js`, `middleware/requireRole.js`, `middleware/errorHandler.js`, `controllers/authController.js`, `routes/auth.js`.
+File: `server.js`, `config/env.js`, `prisma/schema.prisma`, `prisma/seed.js`, `lib/prisma.js`, `middleware/*`, `controllers/authController.js`, `controllers/feedbackController.js`, `routes/auth.js`, `routes/feedback.js`, `utils/validate.js`.
 
-Langkah:
+Yang sudah berjalan:
 
-1. `npm init -y`, lalu install: `express bcrypt jsonwebtoken dotenv cors` dan Prisma: `npm install @prisma/client` + `npm install -D prisma`. Jalankan `npx prisma init` sekali (bikin kerangka `prisma/` + `.env`).
-2. `prisma/schema.prisma`: set `datasource db { provider = "postgresql"; url = env("DATABASE_URL") }`, lalu tulis model `User` dan `Feedback` plus `enum Role` & `enum Status` (lihat ARSITEKTUR.md). Jalankan `npx prisma migrate dev --name init` untuk bikin tabel.
-3. `prisma/seed.js`: pakai `PrismaClient` untuk buat 1 admin + 1 user (password di-hash bcrypt) + beberapa feedback contoh. Daftarkan di `package.json`: `"prisma": { "seed": "node prisma/seed.js" }`.
-4. `lib/prisma.js`: buat dan ekspor satu instance `new PrismaClient()` (jangan bikin banyak instance).
-5. `authController.js`:
-   - `register`: validasi email+password, hash dengan bcrypt, simpan, balas sukses.
-   - `login`: cari user, bandingkan password, kalau cocok buat JWT berisi `{ id, role }`.
-6. `middleware/auth.js`: baca header `Authorization: Bearer <token>`, verifikasi, isi `req.user`. Kalau gagal balas 401.
-7. `middleware/requireRole.js`: fungsi yang menolak kalau `req.user.role !== 'ADMIN'`.
-8. `server.js`: pasang `cors`, `express.json()`, route `/api/auth`, error handler paling akhir.
+1. Auth: `POST /api/auth/register` dan `POST /api/auth/login` (login balas JWT berisi `{ id, role }`).
+2. Database Prisma: model `User` & `Feedback`, tabel dibuat lewat `npx prisma migrate dev`, data demo lewat `npx prisma db seed`.
+3. Feedback CRUD (semua butuh login):
+   - `POST /api/feedback` — buat feedback.
+   - `GET /api/feedback` — user lihat miliknya, admin lihat semua.
+   - `GET /api/feedback/:id` — pemilik/admin saja.
+   - `PUT /api/feedback/:id` — pemilik; bisa ubah `status` dan field lain.
+   - `DELETE /api/feedback/:id` — pemilik atau admin.
+4. Pengaturan akses: cek pemilik di controller; non-pemilik & non-admin dapat **404**.
 
-Selesai kalau: register lalu login lewat Postman/Thunder Client membalas token.
+Akun demo: `admin@bncc.test / admin123` (ADMIN), `user@bncc.test / user123` (USER).
 
-### Anggota 2 — Backend: Feedback & aturan akses
+**Anggota 2 & 3 tinggal panggil API di atas.** Kontrak lengkap ada di `docs/ARSITEKTUR.md`.
 
-Tujuan: CRUD feedback jalan, dan aturan pemilik/admin ditegakkan.
+### Anggota 2 — Frontend: Halaman Pengguna Biasa & Login
 
-File yang kamu pegang: `controllers/feedbackController.js`, `routes/feedback.js`, `utils/validate.js`.
-Kamu pakai `auth.js` buatan Anggota 1.
+Tujuan: user bisa login/daftar, submit feedback, lalu lihat/edit/hapus feedback miliknya.
 
-Langkah:
-
-Kamu pakai `lib/prisma.js` dan `auth.js` buatan Anggota 1.
-
-1. `validate.js`: cek `rating` 1–5, `name` & `eventName` tidak kosong, `status` hanya `open`/`resolved`.
-2. `feedbackController.js` (semua query lewat `prisma` dari `lib/prisma.js`):
-   - `create`: `prisma.feedback.create({ data: { ...body, userId: req.user.id } })`.
-   - `list`: kalau admin -> `prisma.feedback.findMany()`. Kalau user -> `findMany({ where: { userId: req.user.id } })`.
-   - `getOne`: `findUnique({ where: { id } })`; kalau bukan pemilik & bukan admin -> balas **404**.
-   - `update`: hanya pemilik; `prisma.feedback.update(...)`; wajib bisa ubah `status`, boleh field lain.
-   - `remove`: pemilik atau admin; `prisma.feedback.delete(...)`.
-3. `routes/feedback.js`: semua route pakai `auth` dulu. DELETE & list jalankan aturan admin/pemilik di controller.
-4. Prisma sudah aman dari SQL injection (query berparameter otomatis). Jangan pakai `queryRaw` dengan string yang disambung manual.
-
-Selesai kalau: user A tidak bisa lihat/hapus feedback user B (dapat 404), tapi admin bisa.
-
-### Anggota 3 — Frontend: React + Tailwind
-
-Tujuan: tampilan jalan dan tersambung ke backend.
-
-File yang kamu pegang: seluruh `frontend/src/`.
+File yang kamu pegang: `pages/LoginPage.jsx`, `pages/MyFeedbackPage.jsx`, `components/FeedbackForm.jsx`, `components/FeedbackCard.jsx`.
+Bagian bersama (`api/client.js`, `context/AuthContext.jsx`, `ProtectedRoute.jsx`, `Navbar.jsx`, routing, Tailwind) dibuat bareng Anggota 3 — lihat Bagian 2.
 
 Langkah:
 
-1. Scaffold: `npm create vite@latest frontend -- --template react`, lalu pasang Tailwind:
+1. Scaffold (kalau belum): `npm create vite@latest frontend -- --template react`, lalu pasang Tailwind:
    ```bash
    npm install -D tailwindcss postcss autoprefixer
    npx tailwindcss init -p
    ```
-   Isi `content` di `tailwind.config.js` dengan `./index.html` dan `./src/**/*.{js,jsx}`, dan taruh 3 baris `@tailwind` di `src/index.css`.
-2. `api/client.js`: wrapper `fetch` yang otomatis sisipkan header token dari localStorage; set base URL dari `VITE_API_URL`.
-3. `context/AuthContext.jsx`: simpan `user` + `token`, sediakan `login()`, `logout()`.
-4. `components/ProtectedRoute.jsx`: kalau belum login -> arahkan ke `/login`; untuk halaman admin cek `user.role === 'ADMIN'`.
-5. Halaman:
-   - `LoginPage`: form login + register.
-   - `MyFeedbackPage`: form submit + daftar feedback sendiri + tombol edit/hapus.
-   - `AdminPage`: daftar semua feedback + tombol hapus (hanya muncul untuk admin).
-6. Styling pakai class Tailwind. Jaga rapi dan konsisten.
-7. Di akhir: ambil **screenshot** halaman Form & Admin untuk README.
+   Isi `content` di `tailwind.config.js` dengan `./index.html` dan `./src/**/*.{js,jsx}`, dan taruh 3 baris `@tailwind` di `src/index.css`. Install router: `npm install react-router-dom`.
+2. `LoginPage.jsx`: form login + register. Kalau berhasil, simpan token lewat `AuthContext.login()`, lalu arahkan ke halaman feedback user.
+3. `FeedbackForm.jsx`: input `name`, `eventName`, `rating` (1–5), `comment`. Dipakai untuk create dan edit.
+4. `MyFeedbackPage.jsx`:
+   - `GET /api/feedback` → tampilkan daftar feedback milik user (pakai `FeedbackCard`).
+   - Submit form → `POST /api/feedback`.
+   - Edit → `PUT /api/feedback/:id`.
+   - Hapus → `DELETE /api/feedback/:id`.
+5. Halaman ini dibungkus `ProtectedRoute` (wajib login).
+6. Styling pakai class Tailwind, rapi dan konsisten.
+7. Di akhir: ambil **screenshot** halaman Form untuk README.
 
-Selesai kalау: login dengan akun demo berhasil, user lihat feedbacknya, admin lihat semua.
+Selesai kalau: login dengan `user@bncc.test` berhasil, bisa submit, dan hanya lihat feedback sendiri.
+
+### Anggota 3 — Frontend: Halaman Admin
+
+Tujuan: admin bisa lihat semua feedback dan hapus feedback siapa saja.
+
+File yang kamu pegang: `pages/AdminPage.jsx` (dan boleh pakai ulang `components/FeedbackCard.jsx` buatan Anggota 2).
+Bagian bersama sama seperti Anggota 2 — lihat Bagian 2.
+
+Langkah:
+
+1. Pastikan bagian bersama sudah ada (routing, `api/client.js`, `AuthContext`, `ProtectedRoute`, Tailwind). Kalau belum, buat bareng Anggota 2.
+2. `AdminPage.jsx`:
+   - `GET /api/feedback` sebagai admin → dapat **semua** feedback dari semua user.
+   - Tampilkan dalam tabel/daftar: nama, event, rating, status, pemilik.
+   - Tombol **Hapus** tiap baris → `DELETE /api/feedback/:id`.
+   - Opsional: filter berdasar `status` (open/resolved) atau pencarian sederhana.
+3. Bungkus halaman dengan `ProtectedRoute` yang cek `user.role === 'ADMIN'`. Kalau bukan admin → arahkan keluar.
+4. Styling pakai class Tailwind, rapi dan konsisten.
+5. Di akhir: ambil **screenshot** halaman Admin untuk README.
+
+Selesai kalau: login dengan `admin@bncc.test` berhasil, lihat feedback semua user, dan bisa hapus salah satunya.
 
 ---
 
