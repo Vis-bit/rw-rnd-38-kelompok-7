@@ -1,10 +1,10 @@
 ### 1. Pembagian Tugas
 
-| Anggota        | Role                             | Tanggung jawab utama                                            |
-| -------------- | -------------------------------- | --------------------------------------------------------------- |
-| **Kenji**      | Backend penuh                    | Auth, database (Prisma), feedback CRUD, pengaturan akses        |
-| **Stefanie**   | Frontend — halaman user          | Form feedback, list/edit/hapus milik sendiri                    |
-| **Marcellino** | Frontend — halaman admin & login | Login, register, list semua feedback, hapus feedback siapa saja |
+| Anggota              | Role                             | Tanggung jawab utama                                            |
+| -------------------- | -------------------------------- | --------------------------------------------------------------- |
+| **Kenji Luman**      | Backend penuh                    | Auth, database (Prisma), feedback CRUD, pengaturan akses        |
+| **Stefanie Elysia**  | Frontend — halaman user          | Form feedback, list/edit/hapus milik sendiri                    |
+| **Marcellino Moses** | Frontend — halaman admin & login | Login, register, list semua feedback, hapus feedback siapa saja |
 
 ### 2. Instruksi run lokal
 
@@ -62,5 +62,7 @@ React + Tailwind (browser) <-> Express.js (API) <-> PostgreSQL
 
 ### 4. Screenshot halaman
 
-![Halaman Login](screenshots/login.png)
-![Halaman Register](screenshots/register.png)
+![Halaman Login](screenshots/login_page.png)
+![Halaman Register](screenshots/register_page.png)
+![Halaman Pengguna Biasa](screenshots/regular_user_page.png)
+![Halaman Admin](screenshots/admin_page.png)
