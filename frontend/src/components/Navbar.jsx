@@ -29,7 +29,7 @@ export default function Navbar() {
           >
             <span className="bncc-logo w-16 h-8" role="img" aria-label="BNCC" />
             <div>
-              <span className="font-semibold text-slate-900 text-sm sm:text-base block leading-tight">
+              <span className="font-semibold text-slate-900 text-sm sm:text-base hidden sm:block leading-tight">
                 BNCC Feedback
               </span>
               <span className="text-[11px] text-slate-500 hidden sm:block leading-tight">
