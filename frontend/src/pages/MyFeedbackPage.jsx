@@ -27,7 +27,7 @@ export default function MyFeedbackPage() {
 
   useEffect(() => {
     fetchMyFeedback();
-  }, [fetchMyFeedback]);
+  }, [fetchMyFeedback, user?.id]);
 
   async function handleCreate(payload) {
     const created = await feedbackStore.create(payload);
@@ -37,7 +37,7 @@ export default function MyFeedbackPage() {
   async function handleUpdate(payload) {
     const updated = await feedbackStore.update(editingItem.id, payload);
     setFeedbacks((prev) =>
-      prev.map((f) => (f.id === editingItem.id ? updated : f))
+      prev.map((f) => (f.id === editingItem.id ? updated : f)),
     );
     setEditingItem(null);
   }
