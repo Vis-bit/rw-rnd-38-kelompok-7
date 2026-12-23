@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { api } from "../api/client";
+import { feedbackStore } from "../api/feedbackStore";
 import { useAuth } from "../context/AuthContext";
 import Navbar from "../components/Navbar";
 import FeedbackForm from "../components/FeedbackForm";
@@ -16,7 +16,7 @@ export default function MyFeedbackPage() {
     setLoading(true);
     setError("");
     try {
-      const data = await api.listFeedback();
+      const data = await feedbackStore.list();
       setFeedbacks(data);
     } catch (err) {
       setError(err.message || "Gagal memuat feedback");
@@ -30,12 +30,12 @@ export default function MyFeedbackPage() {
   }, [fetchMyFeedback]);
 
   async function handleCreate(payload) {
-    const created = await api.createFeedback(payload);
+    const created = await feedbackStore.create(payload);
     setFeedbacks((prev) => [created, ...prev]);
   }
 
   async function handleUpdate(payload) {
-    const updated = await api.updateFeedback(editingItem.id, payload);
+    const updated = await feedbackStore.update(editingItem.id, payload);
     setFeedbacks((prev) =>
       prev.map((f) => (f.id === editingItem.id ? updated : f))
     );
@@ -45,7 +45,7 @@ export default function MyFeedbackPage() {
   async function handleDelete(item) {
     if (!window.confirm(`Hapus feedback untuk "${item.eventName}"?`)) return;
     try {
-      await api.deleteFeedback(item.id);
+      await feedbackStore.remove(item.id);
       setFeedbacks((prev) => prev.filter((f) => f.id !== item.id));
     } catch (err) {
       setError(err.message || "Gagal menghapus feedback");

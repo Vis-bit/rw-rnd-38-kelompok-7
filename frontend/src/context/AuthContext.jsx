@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { api, getToken, setToken } from "../api/client";
+import { migrateGuestFeedback } from "../api/feedbackStore";
 
 const AuthContext = createContext(null);
 
@@ -35,6 +36,8 @@ export function AuthProvider({ children }) {
     const res = await api.register({ name, email, password });
     setToken(res.token);
     setUser(res.user);
+    // Claim guest feedback only on register, not on login.
+    await migrateGuestFeedback();
     return res.user;
   }
 

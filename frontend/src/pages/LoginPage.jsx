@@ -97,7 +97,7 @@ export default function LoginPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="flex flex-col space-y-4">
           {mode === "register" && (
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">
@@ -153,6 +153,13 @@ export default function LoginPage() {
               : mode === "login"
                 ? "Masuk"
                 : "Buat Akun"}
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate("/")}
+            className="text-sm font-medium text-blue-600 hover:text-blue-700"
+          >
+            Lanjut tanpa akun (mode tamu)
           </button>
         </form>
 
