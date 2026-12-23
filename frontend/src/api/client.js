@@ -1,5 +1,8 @@
-const API_BASE = (import.meta.env.VITE_API_URL || "http://localhost:3000").replace(/\/$/, "");
+const API_BASE = (
+  import.meta.env.VITE_API_URL || "http://localhost:3000"
+).replace(/\/$/, "");
 const TOKEN_KEY = "bncc_feedback_token";
+const GUEST_KEY = "bncc_guest_id";
 
 export function getToken() {
   return localStorage.getItem(TOKEN_KEY);
@@ -13,11 +16,33 @@ export function setToken(token) {
   }
 }
 
+// A stable anonymous id for this browser, so guest feedback in the DB can be
+// grouped and later claimed by the account the guest signs into.
+export function getGuestId() {
+  let id = localStorage.getItem(GUEST_KEY);
+  if (!id) {
+    id =
+      typeof crypto !== "undefined" && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `guest-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    localStorage.setItem(GUEST_KEY, id);
+  }
+  return id;
+}
+
+export function clearGuestId() {
+  localStorage.removeItem(GUEST_KEY);
+}
+
 async function request(path, options = {}) {
   const token = getToken();
   const headers = {
-    ...(options.body !== undefined ? { "Content-Type": "application/json" } : {}),
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(options.body !== undefined
+      ? { "Content-Type": "application/json" }
+      : {}),
+    ...(token
+      ? { Authorization: `Bearer ${token}` }
+      : { "X-Guest-Id": getGuestId() }),
     ...options.headers,
   };
 
@@ -78,5 +103,10 @@ export const api = {
   deleteFeedback: (id) =>
     request(`/api/feedback/${id}`, {
       method: "DELETE",
+    }),
+  claimGuestFeedback: (guestId) =>
+    request("/api/feedback/claim", {
+      method: "POST",
+      body: JSON.stringify({ guestId }),
     }),
 };

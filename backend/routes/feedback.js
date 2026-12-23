@@ -5,14 +5,15 @@ import {
   getFeedback,
   updateFeedback,
   deleteFeedback,
+  claimGuestFeedback,
 } from "../controllers/feedbackController.js";
-import { authenticate } from "../middleware/auth.js";
+import { optionalAuth, authenticate } from "../middleware/auth.js";
 
 const router = Router();
 
-// Every feedback route requires a logged-in user.
-// Ownership vs. admin override is enforced inside each controller.
-router.use(authenticate);
+router.post("/claim", authenticate, claimGuestFeedback);
+
+router.use(optionalAuth);
 
 router.post("/", createFeedback);
 router.get("/", listFeedback);

@@ -52,8 +52,8 @@ JWT_SECRET=ganti-dengan-teks-acak-panjang
 Akun demo:
 
 ```
-admin@bncc.test / admin123   (ADMIN)
-user@bncc.test  / user123    (USER)
+admin@bncc.test / password123   (ADMIN)
+user@bncc.test  / password123    (USER)
 ```
 
 ### 3. Arsitektur mini

@@ -9,14 +9,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
-      <Route
-        path="/"
-        element={
-          <ProtectedRoute>
-            <MyFeedbackPage />
-          </ProtectedRoute>
-        }
-      />
+      <Route path="/" element={<MyFeedbackPage />} />
       <Route
         path="/admin"
         element={

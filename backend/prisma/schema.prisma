@@ -35,8 +35,12 @@ model Feedback {
   rating    Int
   comment   String?
   status    FeedbackStatus @default(open)
-  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId    String
+  // Owned by a registered user, OR by an anonymous guest (guestId) until they log in.
+  user      User?          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String?
+  guestId   String?
   createdAt DateTime       @default(now())
   updatedAt DateTime       @updatedAt
+
+  @@index([guestId])
 }

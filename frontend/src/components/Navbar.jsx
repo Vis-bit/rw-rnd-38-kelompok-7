@@ -38,21 +38,19 @@ export default function Navbar() {
             </div>
           </Link>
 
-          {user && (
-            <nav className="flex items-center gap-1">
-              <Link to="/" className={linkClass("/")}>
-                Feedback Saya
+          <nav className="flex items-center gap-1">
+            <Link to="/" className={linkClass("/")}>
+              Feedback Saya
+            </Link>
+            {user?.role === "ADMIN" && (
+              <Link to="/admin" className={linkClass("/admin")}>
+                Admin Panel
               </Link>
-              {user.role === "ADMIN" && (
-                <Link to="/admin" className={linkClass("/admin")}>
-                  Admin Panel
-                </Link>
-              )}
-            </nav>
-          )}
+            )}
+          </nav>
         </div>
 
-        {user && (
+        {user ? (
           <div className="flex items-center gap-3">
             <div className="hidden sm:flex items-center gap-2 text-right">
               <div>
@@ -80,6 +78,18 @@ export default function Navbar() {
             >
               Keluar
             </button>
+          </div>
+        ) : (
+          <div className="flex items-center gap-3">
+            <span className="hidden sm:inline text-xs text-slate-500">
+              Mode tamu — feedback disimpan di browser ini
+            </span>
+            <Link
+              to="/login"
+              className="px-3 py-1.5 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition"
+            >
+              Masuk / Daftar
+            </Link>
           </div>
         )}
       </div>
